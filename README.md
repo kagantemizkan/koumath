@@ -17,15 +17,13 @@ This project is a Photomath inspired app that crops the selected area and send i
 ## Screenshots
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/a468be2b-d3a8-46d7-b715-9f6c9bca4f95" alt="Main Screen" width="300" />
-  <img src="https://github.com/user-attachments/assets/bbe3b3c6-c155-4bd0-83c4-48f30c5c4894" alt="Captured Math Problem" width="300" />
-  <img src="https://github.com/user-attachments/assets/74e1a8c8-89bf-44f4-9f05-0b56b5c08fc4" alt="Captured Math Problem 2" width="300" />
-  <img src="https://github.com/user-attachments/assets/8917067b-c704-4514-823d-f8e63fddecd7" alt="Screenshot 4" width="300" />
-  <img src="https://github.com/user-attachments/assets/a3e48cd1-dc36-4758-a361-3aa343dea33e" alt="Screenshot 5" width="300" />
-  <img src="https://github.com/user-attachments/assets/b6e1c1fe-50c4-47b0-84de-fda32319bbcd" alt="Screenshot 6" width="300" />
-  <img src="https://github.com/user-attachments/assets/c50305d9-1785-49f8-91b3-4079e86c9b27" alt="Screenshot 7" width="300" />
-  <img src="https://github.com/user-attachments/assets/528d60b2-a448-441b-b037-703624384f58" alt="Graph Bottom Sheet" width="300" />
-  <img src="https://github.com/user-attachments/assets/4a1b5e5c-ccfa-4cad-9291-579b9130c58a" alt="Graph Full Screen" width="300" />
+<img width="300"  alt="S1" src="https://github.com/user-attachments/assets/63aa9796-cc61-4b10-a4ff-f4519be8227d" />
+<img width="300"  alt="S2" src="https://github.com/user-attachments/assets/558de7c8-453a-43d6-ac28-97b505b05a68" />
+<img width="300"  alt="S5" src="https://github.com/user-attachments/assets/7da6324d-93df-4a1e-9981-1b163a822d2a" />
+<img width="300"  alt="S3" src="https://github.com/user-attachments/assets/bbe42fd7-b112-4c4a-ba68-993c930b486d" />
+<img width="300"  alt="S4" src="https://github.com/user-attachments/assets/75e22cd7-424f-4417-942d-cf4bac0c0100" />
+<img width="300"  alt="S6" src="https://github.com/user-attachments/assets/cad93ac0-90d9-4eb7-8ae8-8d988c39e1d1" />
+<img width="300"  alt="S7" src="https://github.com/user-attachments/assets/11c664d9-3b50-4727-a657-291335df4987" />
 </p>
 
 ## Technologies Used
