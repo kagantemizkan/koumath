@@ -25,7 +25,7 @@ import ResultsPanel from '../components/ResultsPanel';
 import GraphPanel from '../components/GraphPanel';
 
 // Utils
-import { analyzeFunction, toLatex } from '../utils/mathUtils';
+import { analyzeFunction, toLatex, formatSolution, solveManualInput } from '../utils/mathUtils';
 import { predictAPI, predictLimitAPI } from '../utils/apiService';
 import { handleCropPicture } from '../utils/imageUtils';
 import { ERRORS, API_STATUS } from '../utils/constants';
@@ -253,12 +253,7 @@ export default function HomeScreen() {
 
             // Handle solution
             if (Array.isArray(solution)) {
-                const formattedSolutions = solution.map((sol) => {
-                    if (sol === null) return "No solution";
-                    const num = parseFloat(sol);
-                    return Number.isInteger(num) ? num.toString() : num.toFixed(3);
-                });
-                setEquationResponseSolution(formattedSolutions);
+                setEquationResponseSolution(solution.map(formatSolution));
             } else if (solution) {
                 setEquationResponseSolution([solution.toString()]);
             } else {
@@ -344,29 +339,8 @@ export default function HomeScreen() {
             setEquationType(analysisResult.type);
             setEquationTypeLetter(analysisResult.letter || "");
 
-            // Handle equation for graphing if it contains equals sign
-            if (formattedEquation.includes("=")) {
-                setIsolatedEquation(formattedEquation);
-
-                // For simple equations, try to solve
-                if (!formattedEquation.includes("y")) {
-                    try {
-                        const parts = formattedEquation.split("=");
-                        if (parts.length === 2) {
-                            // This is a simplified solver for basic equations
-                            const solution = eval(parts[1] + "-(" + parts[0] + ")");
-                            setEquationResponseSolution([solution.toString()]);
-                        }
-                    } catch (error) {
-                        console.error("Error solving equation:", error);
-                        setEquationResponseSolution(["Unable to solve"]);
-                    }
-                }
-            } else {
-                // For expressions without equals sign
-                setIsolatedEquation(formattedEquation);
-                setEquationResponseSolution([formattedEquation]);
-            }
+            setIsolatedEquation(formattedEquation);
+            setEquationResponseSolution(solveManualInput(formattedEquation));
 
             setApiStatus(API_STATUS.SUCCESS);
 

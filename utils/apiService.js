@@ -1,4 +1,5 @@
 import { ERRORS } from './constants';
+import { formatSolution } from './mathUtils';
 
 /**
  * Make a request to the prediction API
@@ -106,11 +107,7 @@ export const predictLimitAPI = async (base64Image, baseUrl) => {
 
     // Format solutions if they're an array
     const formattedSolutions = Array.isArray(resData.solution)
-      ? resData.solution.map((sol) => {
-          if (sol === null) return "No solution";
-          const num = parseFloat(sol);
-          return Number.isInteger(num) ? num.toString() : num.toFixed(3);
-        })
+      ? resData.solution.map(formatSolution)
       : [resData.solution?.toString() || "No solution"];
 
     return {
