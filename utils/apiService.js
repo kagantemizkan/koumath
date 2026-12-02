@@ -9,10 +9,14 @@ import { formatSolution } from './mathUtils';
  * @param {Function} limitApiCallback - Function to call if the main API fails
  * @returns {Object|null} Processed response or null on error
  */
-export const predictAPI = async (base64Image, modelName, baseUrl, limitApiCallback) => {
+/**
+ * POST JSON to the backend. Throws ERRORS.NETWORK_ERROR when the server can't be reached
+ * (no connection, wrong URL, or an offline ngrok tunnel).
+ */
+const postImage = async (url, base64Image) => {
+  let response;
   try {
-    // Make the initial API request
-    const response = await fetch(`${baseUrl}/${modelName}`, {
+    response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -21,6 +25,24 @@ export const predictAPI = async (base64Image, modelName, baseUrl, limitApiCallba
         image: base64Image,
       }),
     });
+  } catch (error) {
+    console.error("Network request failed:", error);
+    throw new Error(ERRORS.NETWORK_ERROR);
+  }
+  if (response.headers.get('ngrok-error-code')) {
+    throw new Error(ERRORS.NETWORK_ERROR);
+  }
+  return response;
+};
+
+/** Re-throw known user-facing errors as-is, wrap everything else. */
+const toUserError = (error) =>
+  Object.values(ERRORS).includes(error?.message) ? error : new Error(ERRORS.PROCESSING_ERROR);
+
+export const predictAPI = async (base64Image, modelName, baseUrl, limitApiCallback) => {
+  try {
+    // Make the initial API request
+    const response = await postImage(`${baseUrl}/${modelName}`, base64Image);
 
     // If API response isn't successful, attempt limit API as fallback
     if (!response.ok) {
@@ -72,7 +94,7 @@ export const predictAPI = async (base64Image, modelName, baseUrl, limitApiCallba
     };
   } catch (error) {
     console.error("Error in predictAPI:", error);
-    throw new Error(ERRORS.PROCESSING_ERROR);
+    throw toUserError(error);
   }
 };
 
@@ -84,15 +106,7 @@ export const predictAPI = async (base64Image, modelName, baseUrl, limitApiCallba
  */
 export const predictLimitAPI = async (base64Image, baseUrl) => {
   try {
-    const response = await fetch(`${baseUrl}/predict-limit`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        image: base64Image,
-      }),
-    });
+    const response = await postImage(`${baseUrl}/predict-limit`, base64Image);
 
     if (!response.ok) {
       console.log("Limit API error");
@@ -117,6 +131,6 @@ export const predictLimitAPI = async (base64Image, baseUrl) => {
     };
   } catch (error) {
     console.error("Error in predictLimitAPI:", error);
-    throw new Error(ERRORS.PROCESSING_ERROR);
+    throw toUserError(error);
   }
 };
