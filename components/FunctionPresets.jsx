@@ -11,7 +11,7 @@ const BASIC_FUNCTIONS = [
 
 const COMPLEX_FUNCTIONS = [
     { label: 'Sine', equation: 'y = sin(x)' },
-    { label: 'Tan (have issue)', equation: 'y = tan(x)' },
+    { label: 'Tangent', equation: 'y = tan(x)' },
     { label: 'Exponential', equation: 'y = e^x' },
     { label: 'Square Root', equation: 'y = sqrt(x)' },
     { label: 'Logarithmic', equation: 'y = log(x)' },
