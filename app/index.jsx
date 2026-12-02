@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { StyleSheet, TouchableOpacity, View, Dimensions, Image, BackHandler, AppState, Text, Pressable } from 'react-native';
+import { StyleSheet, TouchableOpacity, View, Dimensions, Image, BackHandler, AppState, Text, Linking } from 'react-native';
 import { useCameraDevice, Camera, useCameraFormat, useCameraPermission } from 'react-native-vision-camera';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, cancelAnimation, FadeIn, FadeOut } from 'react-native-reanimated';
@@ -35,6 +35,16 @@ import CaptureButtonImage from "../assets/captureButton.svg";
 import captureLoadingUse from "../assets/captureLoadingUse.png";
 import arrowImg from "../assets/arrow.png";
 
+const MODEL_OPTIONS = [
+    { label: "Base Model", value: "predict" },
+    { label: "Basic Model", value: "predict-basic-math" },
+];
+
+const API_OPTIONS = [
+    { label: "Local API", value: "http://127.0.0.1:8000" },
+    { label: "Ngrok API", value: "https://unified-vervet-slowly.ngrok-free.app" },
+];
+
 const screenWidth = Dimensions.get('screen').width;
 const screenHeight = Dimensions.get('screen').height;
 
@@ -57,7 +67,7 @@ export default function HomeScreen() {
     const cameraRef = useRef(null);
 
 
-    const [apiUrl, setApiUrl] = useState("http://127.0.0.1:8000");
+    const [apiUrl, setApiUrl] = useState(API_OPTIONS[0].value);
     // Camera state
     const [torch, setTorch] = useState(false);
     const [cropInfo, setCropInfo] = useState(null);
@@ -449,6 +459,24 @@ export default function HomeScreen() {
                 /> : null
             }
 
+            {/* Camera permission denied */}
+            {!hasPermission && !showFunctionPresets && !showManualInput && !photoUri ? (
+                <View style={styles.permissionContainer}>
+                    <Text style={styles.permissionText}>
+                        Camera access is needed to scan math problems. You can still pick a photo or type an equation.
+                    </Text>
+                    <TouchableOpacity
+                        style={styles.permissionButton}
+                        onPress={async () => {
+                            const granted = await requestPermission();
+                            if (!granted) Linking.openSettings();
+                        }}
+                    >
+                        <Text style={styles.permissionButtonText}>Allow camera</Text>
+                    </TouchableOpacity>
+                </View>
+            ) : null}
+
             {/* Display photo after capture */}
             {photoUri &&
                 <>
@@ -479,7 +507,7 @@ export default function HomeScreen() {
             }
 
             {/* Cropper for camera */}
-            {isImageFromCamera && !showFunctionPresets && !showManualInput ? <ReanimatedCropper onCropChange={handleCropChange} /> : null}
+            {isImageFromCamera && hasPermission && !showFunctionPresets && !showManualInput ? <ReanimatedCropper onCropChange={handleCropChange} /> : null}
 
             {/* Settings button */}
             <TouchableOpacity
@@ -512,30 +540,26 @@ export default function HomeScreen() {
                         shadowRadius: 4,
                         elevation: 5,
                     }}>
-                    <TouchableOpacity style={{ borderBottomWidth: 0.5, borderBottomColor: "#9a9a9a", paddingHorizontal: 36, paddingVertical: 12 }} onPress={() => {
-                        setModelName("predict")
-                        setShowModels(!showModels)
-                    }}>
-                        <Text>Base Model</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={{ paddingHorizontal: 36, paddingVertical: 12 }} onPress={() => {
-                        setModelName("predict-basic-math")
-                        setShowModels(!showModels)
-                    }}>
-                        <Text>Basic Model</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={{ paddingHorizontal: 36, paddingVertical: 12 }} onPress={() => {
-                        setApiUrl("http://127.0.0.1:8000")
-                    }}>
-                        <Text>Local API</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={{ paddingHorizontal: 36, paddingVertical: 12 }} onPress={() => {
-                        setApiUrl("https://unified-vervet-slowly.ngrok-free.app")
-                    }}>
-                        <Text>Ngrok API</Text>
-                    </TouchableOpacity>
+                    <Text style={styles.menuHeader}>Model</Text>
+                    {MODEL_OPTIONS.map(option => (
+                        <TouchableOpacity key={option.value} style={styles.menuItem} onPress={() => {
+                            setModelName(option.value);
+                            setShowModels(false);
+                        }}>
+                            <Text>{option.label}</Text>
+                            {modelName === option.value && <Feather size={16} color={"#09a350"} name='check' />}
+                        </TouchableOpacity>
+                    ))}
+                    <Text style={[styles.menuHeader, styles.menuDivider]}>Server</Text>
+                    {API_OPTIONS.map(option => (
+                        <TouchableOpacity key={option.value} style={styles.menuItem} onPress={() => {
+                            setApiUrl(option.value);
+                            setShowModels(false);
+                        }}>
+                            <Text>{option.label}</Text>
+                            {apiUrl === option.value && <Feather size={16} color={"#09a350"} name='check' />}
+                        </TouchableOpacity>
+                    ))}
                 </Animated.View>
             )}
 
@@ -690,7 +714,49 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-    camera: {
-        flex: 1,
+    menuHeader: {
+        paddingHorizontal: 16,
+        paddingTop: 10,
+        paddingBottom: 4,
+        fontSize: 12,
+        fontWeight: "700",
+        color: "#9a9a9a",
+    },
+    menuDivider: {
+        borderTopWidth: 0.5,
+        borderTopColor: "#9a9a9a",
+        marginTop: 4,
+    },
+    menuItem: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 16,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        minWidth: 180,
+    },
+    permissionContainer: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: "black",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 32,
+    },
+    permissionText: {
+        color: "white",
+        fontSize: 16,
+        textAlign: "center",
+        marginBottom: 20,
+    },
+    permissionButton: {
+        backgroundColor: "#09a350",
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        borderRadius: 30,
+    },
+    permissionButtonText: {
+        color: "white",
+        fontWeight: "600",
     },
 });
