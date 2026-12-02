@@ -82,6 +82,7 @@ export default function HomeScreen() {
     const [equationResponseSolution, setEquationResponseSolution] = useState([]);
     const [isolatedEquation, setIsolatedEquation] = useState("");
     const [debugImage, setDebugImage] = useState("");
+    const [lastManualInput, setLastManualInput] = useState(null);
 
     // Animation values
     const rotation = useSharedValue(0);
@@ -170,6 +171,8 @@ export default function HomeScreen() {
         setEquationTypeLetter("");
         setEquationType("");
         setIsolatedEquation("");
+        setEquationResponse("");
+        setEquationResponseSolution([]);
         if (!showManualInput && !showFunctionPresets) {
             setUseCamera(true);
         }
@@ -211,8 +214,13 @@ export default function HomeScreen() {
                 );
 
                 setDebugImage(croppedImageBase64);
+                setLastManualInput(null);
                 processImage(croppedImageBase64);
-                bottomSheetRef.current.snapToIndex(1);
+                bottomSheetRef.current?.snapToIndex(1);
+            } else {
+                // Camera or crop area not ready yet: don't leave the spinner running forever
+                setIsCaptureLoading(false);
+                setApiStatus(API_STATUS.IDLE);
             }
         } catch (error) {
             console.error("Error taking picture:", error);
@@ -224,7 +232,10 @@ export default function HomeScreen() {
 
     const processImage = async (base64Image) => {
         try {
+            setError(null);
             setApiStatus(API_STATUS.LOADING);
+            setIsolatedEquation("");
+            setEquationResponseSolution([]);
 
             const response = await predictAPI(
                 base64Image,
@@ -268,7 +279,8 @@ export default function HomeScreen() {
             setApiStatus(API_STATUS.SUCCESS);
         } catch (error) {
             console.error("Error processing image:", error);
-            setError(ERRORS.PROCESSING_ERROR);
+            const knownErrors = Object.values(ERRORS);
+            setError(knownErrors.includes(error?.message) ? error.message : ERRORS.PROCESSING_ERROR);
             setApiStatus(API_STATUS.ERROR);
         } finally {
             setIsCaptureLoading(false);
@@ -281,6 +293,8 @@ export default function HomeScreen() {
 
             if (permissionResult.granted === false) {
                 setError(ERRORS.PERMISSION_DENIED);
+                setApiStatus(API_STATUS.ERROR);
+                bottomSheetRef.current?.snapToIndex(0);
                 return;
             }
 
@@ -306,22 +320,25 @@ export default function HomeScreen() {
                 );
 
                 setDebugImage(manipResult.base64);
+                setLastManualInput(null);
                 processImage(manipResult.base64);
-                bottomSheetRef.current.snapToIndex(1);
+                bottomSheetRef.current?.snapToIndex(1);
             }
         } catch (error) {
             console.error("Error picking image:", error);
             setError(ERRORS.GALLERY_ERROR);
             setApiStatus(API_STATUS.ERROR);
             setIsCaptureLoading(false);
+            bottomSheetRef.current?.snapToIndex(0);
         }
     };
 
     const handleManualInputSubmit = (inputText) => {
-        console.log(inputText)
         if (!inputText.trim()) return;
 
         try {
+            setError(null);
+            setLastManualInput(inputText);
             setPreview(false);
             setIsImageFromCamera(false);
             setIsCaptureLoading(true);
@@ -650,7 +667,9 @@ export default function HomeScreen() {
                                 equationResponseSolution={equationResponseSolution}
                                 toLatex={toLatex}
                                 arrowImg={arrowImg}
-                                onRetry={() => processImage(debugImage)}
+                                onRetry={() => lastManualInput !== null
+                                    ? handleManualInputSubmit(lastManualInput)
+                                    : processImage(debugImage)}
                             />
 
                             {/* Graph panel (if applicable) */}
