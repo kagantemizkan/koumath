@@ -155,6 +155,8 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging (findProperty('expo.useLegacyPackaging')?.toBoolean() ?: false)
+            // A dependency ships riscv64 .so files; bundletool rejects that ABI and AAB packaging fails.
+            excludes += ['lib/riscv64/**']
         }
     }
 }
