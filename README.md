@@ -48,6 +48,21 @@ This project is a Photomath inspired app that crops the selected area and send i
 3. Set up the environment (Xcode or Android Studio).
 4. Start the app using `npm run start`.
 
+## Release Build (Android)
+
+Release signing keys are not stored in this repository. Add these to `~/.gradle/gradle.properties` (or pass them as `-P` flags):
+
+```properties
+KOUMATH_RELEASE_STORE_FILE=/absolute/path/to/koumath-release.jks
+KOUMATH_RELEASE_KEY_ALIAS=koumath
+KOUMATH_RELEASE_STORE_PASSWORD=...
+KOUMATH_RELEASE_KEY_PASSWORD=...
+```
+
+Then run `cd android && ./gradlew assembleRelease bundleRelease`. Without these properties the release build is unsigned.
+
+Camera and gallery solving need the backend server; typed equations, presets and graphs work offline.
+
 ## Contributing
 
 1. Fork the repository

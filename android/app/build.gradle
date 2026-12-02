@@ -125,11 +125,15 @@ android {
             keyPassword 'android'
         }         
         release {
-            if (project.hasProperty('MYAPP_RELEASE_STORE_FILE')) {
-                storeFile file(MYAPP_RELEASE_STORE_FILE)
-                storePassword MYAPP_RELEASE_STORE_PASSWORD
-                keyAlias MYAPP_RELEASE_KEY_ALIAS
-                keyPassword MYAPP_RELEASE_KEY_PASSWORD
+            // Signing secrets live outside the repo, in ~/.gradle/gradle.properties
+            // (or -P flags / ORG_GRADLE_PROJECT_* env vars):
+            //   KOUMATH_RELEASE_STORE_FILE, KOUMATH_RELEASE_KEY_ALIAS,
+            //   KOUMATH_RELEASE_STORE_PASSWORD, KOUMATH_RELEASE_KEY_PASSWORD
+            if (project.hasProperty('KOUMATH_RELEASE_STORE_FILE')) {
+                storeFile file(KOUMATH_RELEASE_STORE_FILE)
+                storePassword KOUMATH_RELEASE_STORE_PASSWORD
+                keyAlias KOUMATH_RELEASE_KEY_ALIAS
+                keyPassword KOUMATH_RELEASE_KEY_PASSWORD
             }
         }
     }
@@ -138,8 +142,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
+            if (!project.hasProperty('KOUMATH_RELEASE_STORE_FILE')) {
+                logger.warn("KOUMATH_RELEASE_* signing properties not set: release build will be unsigned.")
+            }
             signingConfig signingConfigs.release
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
